@@ -29,6 +29,9 @@ public class ProjectService {
     @Autowired
     private CompanyServiceClient companyServiceClient;
     
+    @Autowired
+    private CompanyValidationService companyValidationService;
+    
     /**
      * Create a new project with company validation
      */
@@ -42,6 +45,11 @@ public class ProjectService {
         
         if (!companyServiceClient.validateCompany(request.getVendorCompanyId())) {
             throw new RuntimeException("Invalid vendor company ID: " + request.getVendorCompanyId());
+        }
+        
+        // Validate client and vendor are different companies
+        if (!companyValidationService.validateDifferentCompanies(request.getClientCompanyId(), request.getVendorCompanyId())) {
+            throw new RuntimeException("Client and vendor companies must be different");
         }
         
         // Create project entity

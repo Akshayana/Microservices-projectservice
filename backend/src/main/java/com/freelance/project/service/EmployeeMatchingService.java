@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
+import com.freelance.project.service.CompanyValidationService;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -29,6 +30,9 @@ public class EmployeeMatchingService {
     @Autowired
     private ProjectRepository projectRepository;
     
+    @Autowired
+    private CompanyValidationService companyValidationService;
+    
     /**
      * Find matching employees for a project based on skill requirements
      */
@@ -44,8 +48,13 @@ public class EmployeeMatchingService {
         List<EmployeeDto> matchingEmployees = employeeServiceClient
             .searchEmployeesBySkills(requiredSkills, 5); // Minimum proficiency of 5
         
+        // Filter employees by company affiliation (must belong to vendor company)
+        List<EmployeeDto> companyFilteredEmployees = matchingEmployees.stream()
+            .filter(employee -> companyValidationService.validateEmployeeCompanyMatch(employee.getEmployeeId(), project))
+            .collect(Collectors.toList());
+        
         // Rank employees based on skill match and proficiency
-        List<EmployeeDto> rankedEmployees = rankEmployeesBySkillMatch(matchingEmployees, requiredSkills);
+        List<EmployeeDto> rankedEmployees = rankEmployeesBySkillMatch(companyFilteredEmployees, requiredSkills);
         
         logger.info("Found {} matching employees for project {}", rankedEmployees.size(), projectId);
         return rankedEmployees;

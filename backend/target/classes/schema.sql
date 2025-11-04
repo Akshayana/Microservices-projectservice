@@ -77,7 +77,7 @@ ALTER TABLE project_employees COMMENT = 'Junction table managing employee assign
 
 -- Add column comments for better documentation
 ALTER TABLE projects 
-    MODIFY COLUMN project_id BIGINT AUTO_INCREMENT PRIMARY KEY COMMENT 'Unique project identifier',
+    MODIFY COLUMN project_id BIGINT AUTO_INCREMENT COMMENT 'Unique project identifier',
     MODIFY COLUMN client_company_id BIGINT NOT NULL COMMENT 'ID of the client company (from Company microservice)',
     MODIFY COLUMN vendor_company_id BIGINT NOT NULL COMMENT 'ID of the vendor company (from Company microservice)',
     MODIFY COLUMN project_title VARCHAR(150) NOT NULL COMMENT 'Project title/name',
@@ -91,7 +91,7 @@ ALTER TABLE projects
     MODIFY COLUMN attachments VARCHAR(500) NOT NULL COMMENT 'Project attachments and documents';
 
 ALTER TABLE project_employees
-    MODIFY COLUMN project_employee_id BIGINT AUTO_INCREMENT PRIMARY KEY COMMENT 'Unique assignment identifier',
+    MODIFY COLUMN project_employee_id BIGINT AUTO_INCREMENT COMMENT 'Unique assignment identifier',
     MODIFY COLUMN employee_id BIGINT NOT NULL COMMENT 'ID of the employee (from Employee microservice)',
     MODIFY COLUMN status ENUM('INTERVIEWING', 'SELECTED', 'WORKING', 'TERMINATED') NOT NULL DEFAULT 'INTERVIEWING' COMMENT 'Employee assignment status',
     MODIFY COLUMN worked_start_date DATE NULL COMMENT 'Date when employee started working',

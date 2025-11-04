@@ -33,6 +33,9 @@ public class ProjectEmployeeService {
     @Autowired
     private EmployeeServiceClient employeeServiceClient;
     
+    @Autowired
+    private CompanyValidationService companyValidationService;
+    
     /**
      * Assign employee to project with INTERVIEWING status
      */
@@ -51,6 +54,11 @@ public class ProjectEmployeeService {
         // Validate employee exists and is available
         if (!employeeServiceClient.isEmployeeAvailable(employeeId)) {
             throw new RuntimeException("Employee " + employeeId + " is not available for assignment");
+        }
+        
+        // Validate employee belongs to project's vendor company
+        if (!companyValidationService.validateEmployeeCompanyMatch(employeeId, project)) {
+            throw new RuntimeException("Employee " + employeeId + " does not belong to the project's vendor company");
         }
         
         // Create assignment with INTERVIEWING status

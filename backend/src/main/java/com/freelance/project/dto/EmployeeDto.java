@@ -5,6 +5,7 @@ import java.util.List;
 public class EmployeeDto {
     
     private Long employeeId;
+    private Long companyId;
     private String firstName;
     private String lastName;
     private String email;
@@ -27,6 +28,9 @@ public class EmployeeDto {
     // Getters and Setters
     public Long getEmployeeId() { return employeeId; }
     public void setEmployeeId(Long employeeId) { this.employeeId = employeeId; }
+    
+    public Long getCompanyId() { return companyId; }
+    public void setCompanyId(Long companyId) { this.companyId = companyId; }
     
     public String getFirstName() { return firstName; }
     public void setFirstName(String firstName) { this.firstName = firstName; }
