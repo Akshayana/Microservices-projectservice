@@ -1,6 +1,8 @@
 package com.freelance.project.entity;
 
+import java.io.Serializable;
 import java.time.LocalDate;
+import java.util.Objects;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -25,7 +27,9 @@ import jakarta.validation.constraints.NotNull;
 @Entity
 @Table(name = "project_employees",
        uniqueConstraints = @UniqueConstraint(columnNames = {"project_id", "employee_id"}))
-public class ProjectEmployee {
+public class ProjectEmployee implements Serializable {
+    
+    private static final long serialVersionUID = 1L;
     
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -182,5 +186,27 @@ public class ProjectEmployee {
     
     public void setWorkingDays(Integer workingDays) {
         this.workingDays = workingDays;
+    }
+    
+    @Override
+    public String toString() {
+        return "ProjectEmployee{" +
+                "id=" + id +
+                ", employeeId=" + employeeId +
+                ", status=" + status +
+                '}';
+    }
+    
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        ProjectEmployee that = (ProjectEmployee) o;
+        return Objects.equals(id, that.id);
+    }
+    
+    @Override
+    public int hashCode() {
+        return getClass().hashCode();
     }
 }

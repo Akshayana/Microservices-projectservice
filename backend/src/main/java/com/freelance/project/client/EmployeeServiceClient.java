@@ -8,8 +8,8 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
-import reactor.core.publisher.Mono;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -27,6 +27,10 @@ public class EmployeeServiceClient {
      * Get employee details by ID
      */
     public EmployeeDto getEmployeeById(Long employeeId) {
+        if (employeeId == null) {
+            throw new IllegalArgumentException("Employee ID cannot be null");
+        }
+        
         try {
             logger.debug("Fetching employee details for ID: {}", employeeId);
             
@@ -50,20 +54,27 @@ public class EmployeeServiceClient {
      * Search employees by skills and proficiency
      */
     public List<EmployeeDto> searchEmployeesBySkills(List<Long> skillIds, Integer minProficiency) {
+        if (skillIds == null || skillIds.isEmpty()) {
+            logger.warn("No skill IDs provided for search");
+            return new ArrayList<>();
+        }
+        
         try {
             logger.debug("Searching employees by skills: {} with min proficiency: {}", skillIds, minProficiency);
             
-            return employeeWebClient
+            List<EmployeeDto> result = employeeWebClient
                     .get()
                     .uri(uriBuilder -> uriBuilder
                             .path("/api/employees/search")
                             .queryParam("skillIds", skillIds)
-                            .queryParam("minProficiency", minProficiency)
+                            .queryParam("minProficiency", minProficiency != null ? minProficiency : 1)
                             .build())
                     .retrieve()
                     .bodyToFlux(EmployeeDto.class)
                     .collectList()
                     .block();
+                    
+            return result != null ? result : new ArrayList<>();
                     
         } catch (WebClientResponseException e) {
             logger.error("Error searching employees by skills: {} - {}", e.getStatusCode(), e.getResponseBodyAsString());
@@ -99,18 +110,18 @@ public class EmployeeServiceClient {
     }
     
     /**
-     * Get employee daily rate
+     * Get employee salary (monthly)
      */
-    public Double getEmployeeDailyRate(Long employeeId) {
+    public java.math.BigDecimal getEmployeeSalary(Long employeeId) {
         try {
-            logger.debug("Fetching daily rate for employee ID: {}", employeeId);
+            logger.debug("Fetching salary for employee ID: {}", employeeId);
             
             EmployeeDto employee = getEmployeeById(employeeId);
-            return employee.getDailyRate();
+            return employee.getSalary();
             
         } catch (Exception e) {
-            logger.error("Error fetching daily rate for employee {}: {}", employeeId, e.getMessage());
-            throw new RuntimeException("Failed to fetch employee daily rate", e);
+            logger.error("Error fetching salary for employee {}: {}", employeeId, e.getMessage());
+            throw new RuntimeException("Failed to fetch employee salary", e);
         }
     }
     

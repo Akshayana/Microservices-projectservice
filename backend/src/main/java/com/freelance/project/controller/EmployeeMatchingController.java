@@ -9,7 +9,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -50,7 +49,7 @@ public class EmployeeMatchingController {
     /**
      * Advanced employee search with custom criteria
      */
-    @PostMapping("/projects/{projectId}/search-employees")
+    @GetMapping("/projects/{projectId}/search-employees")
     public ResponseEntity<List<EmployeeDto>> searchEmployees(@PathVariable Long projectId,
                                                            @RequestParam List<Long> skillIds,
                                                            @RequestParam(defaultValue = "5") Integer minProficiency) {

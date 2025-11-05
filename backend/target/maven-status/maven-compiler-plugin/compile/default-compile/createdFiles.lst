@@ -32,6 +32,7 @@ com/freelance/project/client/FinanceServiceClient.class
 com/freelance/project/repository/ProjectRepository.class
 com/freelance/project/dto/CompanyDto.class
 com/freelance/project/entity/ProjectEmployee.class
+com/freelance/project/service/CompanyValidationService.class
 com/freelance/project/dto/SkillDto.class
 com/freelance/project/dto/PaymentNotificationDto.class
 com/freelance/project/client/EmployeeServiceClient.class

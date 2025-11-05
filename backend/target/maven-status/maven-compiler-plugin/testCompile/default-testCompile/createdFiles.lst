@@ -1,1 +1,8 @@
+com/freelance/project/entity/ProjectTest.class
+com/freelance/project/repository/ProjectRepositoryTest.class
+com/freelance/project/service/ProjectServiceTest.class
+com/freelance/project/service/PaymentNotificationServiceTest.class
+com/freelance/project/integration/ProjectIntegrationTest.class
+com/freelance/project/controller/ProjectControllerTest.class
 com/freelance/project/ProjectMicroserviceApplicationTests.class
+com/freelance/project/SimpleUnitTest.class

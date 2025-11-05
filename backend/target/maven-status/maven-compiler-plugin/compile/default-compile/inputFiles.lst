@@ -7,6 +7,7 @@
 /Users/akshayanasj/Desktop/akshayana-laptop/DTCC-Devops-training/GenAI/Project_microservices/backend/src/main/java/com/freelance/project/config/WebClientConfig.java
 /Users/akshayanasj/Desktop/akshayana-laptop/DTCC-Devops-training/GenAI/Project_microservices/backend/src/main/java/com/freelance/project/client/CompanyServiceClient.java
 /Users/akshayanasj/Desktop/akshayana-laptop/DTCC-Devops-training/GenAI/Project_microservices/backend/src/main/java/com/freelance/project/dto/ProjectDto.java
+/Users/akshayanasj/Desktop/akshayana-laptop/DTCC-Devops-training/GenAI/Project_microservices/backend/src/main/java/com/freelance/project/service/CompanyValidationService.java
 /Users/akshayanasj/Desktop/akshayana-laptop/DTCC-Devops-training/GenAI/Project_microservices/backend/src/main/java/com/freelance/project/ProjectMicroserviceApplication.java
 /Users/akshayanasj/Desktop/akshayana-laptop/DTCC-Devops-training/GenAI/Project_microservices/backend/src/main/java/com/freelance/project/exception/ExternalServiceException.java
 /Users/akshayanasj/Desktop/akshayana-laptop/DTCC-Devops-training/GenAI/Project_microservices/backend/src/main/java/com/freelance/project/dto/EmployeeAssignRequest.java

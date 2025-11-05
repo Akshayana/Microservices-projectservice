@@ -1,6 +1,5 @@
 package com.freelance.project.service;
 
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -43,7 +42,7 @@ public class PaymentNotificationService {
     private FinanceServiceClient financeServiceClient;
     
     /**
-     * Prepare payment data for a completed project
+     * Prepare payment data for a completed project - sends only raw data to finance service
      */
     public PaymentNotificationDto preparePaymentData(Long projectId) {
         logger.info("Preparing payment data for project: {}", projectId);
@@ -56,48 +55,40 @@ public class PaymentNotificationService {
         CompanyDto clientCompany = companyServiceClient.getCompanyById(project.getClientCompanyId());
         
         // Get vendor company details with bank information
-        CompanyDto vendorCompany = companyServiceClient.getCompanyBankDetails(project.getVendorCompanyId());
+        CompanyDto vendorCompany = companyServiceClient.getCompanyById(project.getVendorCompanyId());
         
-        // Get working employees and their payment details
+        // Get working employees
         List<ProjectEmployee> workingEmployees = projectEmployeeRepository
             .findByProjectProjectIdAndStatus(projectId, ProjectEmployeeStatus.WORKING);
         
         List<PaymentNotificationDto.EmployeePaymentDto> employeePayments = new ArrayList<>();
-        int totalWorkingDays = 0;
-        BigDecimal totalEstimatedCost = BigDecimal.ZERO;
         
         for (ProjectEmployee projectEmployee : workingEmployees) {
             try {
-                // Get employee details including daily rate
+                // Get employee details
                 EmployeeDto employee = employeeServiceClient.getEmployeeById(projectEmployee.getEmployeeId());
                 
-                // Create employee payment data
+                // Create employee payment data - raw data only
                 PaymentNotificationDto.EmployeePaymentDto employeePayment = 
                     new PaymentNotificationDto.EmployeePaymentDto();
                 
                 employeePayment.setEmployeeId(employee.getEmployeeId());
                 employeePayment.setEmployeeName(employee.getFullName());
                 employeePayment.setEmployeeEmail(employee.getEmail());
-                employeePayment.setDailyRate(employee.getDailyRate());
+                employeePayment.setSalary(employee.getSalary());
                 employeePayment.setWorkingDays(projectEmployee.getWorkingDays());
                 employeePayment.setWorkedStartDate(projectEmployee.getWorkedStartDate());
                 employeePayment.setWorkedEndDate(projectEmployee.getWorkedEndDate());
-                
-                // Calculate estimated payment (raw data for finance team)
-                if (employee.getDailyRate() != null && projectEmployee.getWorkingDays() != null) {
-                    BigDecimal estimatedPayment = BigDecimal.valueOf(employee.getDailyRate())
-                        .multiply(BigDecimal.valueOf(projectEmployee.getWorkingDays()));
-                    employeePayment.setEstimatedPayment(estimatedPayment);
-                    totalEstimatedCost = totalEstimatedCost.add(estimatedPayment);
-                }
+                employeePayment.setBankName(employee.getBankName());
+                employeePayment.setBankAccountNumber(employee.getBankAccountNumber());
+                employeePayment.setIfscCode(employee.getIfscCode());
+                employeePayment.setPanNumber(employee.getPanNumber());
                 
                 employeePayments.add(employeePayment);
-                totalWorkingDays += projectEmployee.getWorkingDays() != null ? projectEmployee.getWorkingDays() : 0;
                 
             } catch (Exception e) {
                 logger.error("Failed to get payment data for employee {}: {}", 
                     projectEmployee.getEmployeeId(), e.getMessage());
-                // Continue with other employees
             }
         }
         
@@ -112,27 +103,28 @@ public class PaymentNotificationService {
         paymentData.setProjectEndDate(project.getProjectEndDate());
         paymentData.setCompletionDate(LocalDateTime.now());
         
-        // Client company information
-        paymentData.setClientCompanyId(clientCompany.getCompanyId());
-        paymentData.setClientCompanyName(clientCompany.getCompanyName());
-        paymentData.setClientCompanyEmail(clientCompany.getCompanyEmail());
+        // Client company information with bank details
+        paymentData.setClientCompanyId(clientCompany.getId());
+        paymentData.setClientCompanyName(clientCompany.getName());
+        paymentData.setClientBankName(clientCompany.getBankName());
+        paymentData.setClientBankAccountNumber(clientCompany.getAccountNumber());
+        paymentData.setClientIfsc(clientCompany.getIfsc());
+        paymentData.setClientAccountHolder(clientCompany.getAccountHolder());
         
         // Vendor company information and bank details
-        paymentData.setVendorCompanyId(vendorCompany.getCompanyId());
-        paymentData.setVendorCompanyName(vendorCompany.getCompanyName());
-        paymentData.setVendorCompanyEmail(vendorCompany.getCompanyEmail());
-        paymentData.setBankName(vendorCompany.getBankName());
-        paymentData.setBankAccountNumber(vendorCompany.getBankAccountNumber());
-        paymentData.setBankRoutingNumber(vendorCompany.getBankRoutingNumber());
-        paymentData.setBankSwiftCode(vendorCompany.getBankSwiftCode());
+        paymentData.setVendorCompanyId(vendorCompany.getId());
+        paymentData.setVendorCompanyName(vendorCompany.getName());
+        paymentData.setVendorCompanyPointOfContact(vendorCompany.getPointOfContact());
+        paymentData.setVendorBankName(vendorCompany.getBankName());
+        paymentData.setVendorBankAccountNumber(vendorCompany.getAccountNumber());
+        paymentData.setVendorIfsc(vendorCompany.getIfsc());
+        paymentData.setVendorAccountHolder(vendorCompany.getAccountHolder());
         
-        // Employee payment details
+        // Employee payment details - raw data only
         paymentData.setEmployeePayments(employeePayments);
-        paymentData.setTotalWorkingDays(totalWorkingDays);
-        paymentData.setTotalEstimatedCost(totalEstimatedCost);
         
-        logger.info("Payment data prepared for project {} with {} employees, total estimated cost: {}", 
-            projectId, employeePayments.size(), totalEstimatedCost);
+        logger.info("Payment data prepared for project {} with {} employees", 
+            projectId, employeePayments.size());
         
         return paymentData;
     }

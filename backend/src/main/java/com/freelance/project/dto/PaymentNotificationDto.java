@@ -17,16 +17,19 @@ public class PaymentNotificationDto {
     // Client company details
     private Long clientCompanyId;
     private String clientCompanyName;
-    private String clientCompanyEmail;
+    private String clientBankName;
+    private String clientBankAccountNumber;
+    private String clientIfsc;
+    private String clientAccountHolder;
     
     // Vendor company details and bank information
     private Long vendorCompanyId;
     private String vendorCompanyName;
-    private String vendorCompanyEmail;
-    private String bankName;
-    private String bankAccountNumber;
-    private String bankRoutingNumber;
-    private String bankSwiftCode;
+    private String vendorCompanyPointOfContact;
+    private String vendorBankName;
+    private String vendorBankAccountNumber;
+    private String vendorIfsc;
+    private String vendorAccountHolder;
     
     // Employee payment details
     private List<EmployeePaymentDto> employeePayments;
@@ -63,8 +66,17 @@ public class PaymentNotificationDto {
     public String getClientCompanyName() { return clientCompanyName; }
     public void setClientCompanyName(String clientCompanyName) { this.clientCompanyName = clientCompanyName; }
     
-    public String getClientCompanyEmail() { return clientCompanyEmail; }
-    public void setClientCompanyEmail(String clientCompanyEmail) { this.clientCompanyEmail = clientCompanyEmail; }
+    public String getClientBankName() { return clientBankName; }
+    public void setClientBankName(String clientBankName) { this.clientBankName = clientBankName; }
+    
+    public String getClientBankAccountNumber() { return clientBankAccountNumber; }
+    public void setClientBankAccountNumber(String clientBankAccountNumber) { this.clientBankAccountNumber = clientBankAccountNumber; }
+    
+    public String getClientIfsc() { return clientIfsc; }
+    public void setClientIfsc(String clientIfsc) { this.clientIfsc = clientIfsc; }
+    
+    public String getClientAccountHolder() { return clientAccountHolder; }
+    public void setClientAccountHolder(String clientAccountHolder) { this.clientAccountHolder = clientAccountHolder; }
     
     public Long getVendorCompanyId() { return vendorCompanyId; }
     public void setVendorCompanyId(Long vendorCompanyId) { this.vendorCompanyId = vendorCompanyId; }
@@ -72,20 +84,20 @@ public class PaymentNotificationDto {
     public String getVendorCompanyName() { return vendorCompanyName; }
     public void setVendorCompanyName(String vendorCompanyName) { this.vendorCompanyName = vendorCompanyName; }
     
-    public String getVendorCompanyEmail() { return vendorCompanyEmail; }
-    public void setVendorCompanyEmail(String vendorCompanyEmail) { this.vendorCompanyEmail = vendorCompanyEmail; }
+    public String getVendorCompanyPointOfContact() { return vendorCompanyPointOfContact; }
+    public void setVendorCompanyPointOfContact(String vendorCompanyPointOfContact) { this.vendorCompanyPointOfContact = vendorCompanyPointOfContact; }
     
-    public String getBankName() { return bankName; }
-    public void setBankName(String bankName) { this.bankName = bankName; }
+    public String getVendorBankName() { return vendorBankName; }
+    public void setVendorBankName(String vendorBankName) { this.vendorBankName = vendorBankName; }
     
-    public String getBankAccountNumber() { return bankAccountNumber; }
-    public void setBankAccountNumber(String bankAccountNumber) { this.bankAccountNumber = bankAccountNumber; }
+    public String getVendorBankAccountNumber() { return vendorBankAccountNumber; }
+    public void setVendorBankAccountNumber(String vendorBankAccountNumber) { this.vendorBankAccountNumber = vendorBankAccountNumber; }
     
-    public String getBankRoutingNumber() { return bankRoutingNumber; }
-    public void setBankRoutingNumber(String bankRoutingNumber) { this.bankRoutingNumber = bankRoutingNumber; }
+    public String getVendorIfsc() { return vendorIfsc; }
+    public void setVendorIfsc(String vendorIfsc) { this.vendorIfsc = vendorIfsc; }
     
-    public String getBankSwiftCode() { return bankSwiftCode; }
-    public void setBankSwiftCode(String bankSwiftCode) { this.bankSwiftCode = bankSwiftCode; }
+    public String getVendorAccountHolder() { return vendorAccountHolder; }
+    public void setVendorAccountHolder(String vendorAccountHolder) { this.vendorAccountHolder = vendorAccountHolder; }
     
     public List<EmployeePaymentDto> getEmployeePayments() { return employeePayments; }
     public void setEmployeePayments(List<EmployeePaymentDto> employeePayments) { this.employeePayments = employeePayments; }
@@ -101,11 +113,14 @@ public class PaymentNotificationDto {
         private Long employeeId;
         private String employeeName;
         private String employeeEmail;
-        private Double dailyRate;
+        private BigDecimal salary;
         private Integer workingDays;
         private LocalDate workedStartDate;
         private LocalDate workedEndDate;
-        private BigDecimal estimatedPayment;
+        private String bankName;
+        private String bankAccountNumber;
+        private String ifscCode;
+        private String panNumber;
         
         // Constructors
         public EmployeePaymentDto() {}
@@ -120,8 +135,8 @@ public class PaymentNotificationDto {
         public String getEmployeeEmail() { return employeeEmail; }
         public void setEmployeeEmail(String employeeEmail) { this.employeeEmail = employeeEmail; }
         
-        public Double getDailyRate() { return dailyRate; }
-        public void setDailyRate(Double dailyRate) { this.dailyRate = dailyRate; }
+        public BigDecimal getSalary() { return salary; }
+        public void setSalary(BigDecimal salary) { this.salary = salary; }
         
         public Integer getWorkingDays() { return workingDays; }
         public void setWorkingDays(Integer workingDays) { this.workingDays = workingDays; }
@@ -132,7 +147,16 @@ public class PaymentNotificationDto {
         public LocalDate getWorkedEndDate() { return workedEndDate; }
         public void setWorkedEndDate(LocalDate workedEndDate) { this.workedEndDate = workedEndDate; }
         
-        public BigDecimal getEstimatedPayment() { return estimatedPayment; }
-        public void setEstimatedPayment(BigDecimal estimatedPayment) { this.estimatedPayment = estimatedPayment; }
+        public String getBankName() { return bankName; }
+        public void setBankName(String bankName) { this.bankName = bankName; }
+        
+        public String getBankAccountNumber() { return bankAccountNumber; }
+        public void setBankAccountNumber(String bankAccountNumber) { this.bankAccountNumber = bankAccountNumber; }
+        
+        public String getIfscCode() { return ifscCode; }
+        public void setIfscCode(String ifscCode) { this.ifscCode = ifscCode; }
+        
+        public String getPanNumber() { return panNumber; }
+        public void setPanNumber(String panNumber) { this.panNumber = panNumber; }
     }
 }

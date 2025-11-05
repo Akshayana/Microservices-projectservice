@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
-import com.freelance.project.service.CompanyValidationService;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -36,6 +35,7 @@ public class EmployeeMatchingService {
     /**
      * Find matching employees for a project based on skill requirements
      */
+    @SuppressWarnings("unused")
     public List<EmployeeDto> findMatchingEmployees(Long projectId) {
         logger.info("Finding matching employees for project: {}", projectId);
         
@@ -80,7 +80,7 @@ public class EmployeeMatchingService {
                 double score = calculateEmployeeScore(employee, requiredSkills);
                 return new RankedEmployee(employee, score);
             })
-            .sorted((a, b) -> Double.compare(b.score, a.score)) // Sort by score descending
+            .sorted((a, b) -> Double.compare(b.score, a.score))
             .map(rankedEmployee -> rankedEmployee.employee)
             .collect(Collectors.toList());
     }
@@ -89,7 +89,7 @@ public class EmployeeMatchingService {
      * Calculate employee score based on skill match and experience
      */
     private double calculateEmployeeScore(EmployeeDto employee, List<Long> requiredSkills) {
-        if (employee.getSkills() == null || employee.getSkills().isEmpty()) {
+        if (employee == null || employee.getSkills() == null || employee.getSkills().isEmpty() || requiredSkills.isEmpty()) {
             return 0.0;
         }
         
@@ -97,28 +97,42 @@ public class EmployeeMatchingService {
         int matchedSkills = 0;
         
         Map<Long, SkillDto> employeeSkillMap = employee.getSkills().stream()
+            .filter(skill -> skill != null && skill.getSkillId() != null)
             .collect(Collectors.toMap(SkillDto::getSkillId, skill -> skill));
         
         for (Long requiredSkillId : requiredSkills) {
+            if (requiredSkillId == null) continue;
+            
             SkillDto employeeSkill = employeeSkillMap.get(requiredSkillId);
-            if (employeeSkill != null) {
+            if (employeeSkill != null && employeeSkill.getProficiencyLevel() != null) {
                 matchedSkills++;
-                // Score based on proficiency level (1-10) and experience
-                double skillScore = employeeSkill.getProficiencyLevel() * 0.7;
-                if (employeeSkill.getExperienceMonths() != null) {
-                    skillScore += Math.min(employeeSkill.getExperienceMonths() / 12.0, 5.0) * 0.3;
+                
+                // Convert proficiency level to numeric score
+                double proficiencyScore = getProficiencyScore(employeeSkill.getProficiencyLevel());
+                double skillScore = proficiencyScore * 0.6;
+                
+                // Add experience bonus
+                if (employeeSkill.getYearsOfExperience() != null) {
+                    skillScore += Math.min(employeeSkill.getYearsOfExperience().doubleValue(), 10.0) * 0.3;
                 }
+                
+                // Primary skill bonus
+                if (Boolean.TRUE.equals(employeeSkill.getIsPrimarySkill())) {
+                    skillScore += 1.0; // Bonus for primary skills
+                }
+                
                 totalScore += skillScore;
             }
         }
         
-        // Calculate match percentage and apply experience bonus
+        if (requiredSkills.isEmpty()) return 0.0;
+        
         double matchPercentage = (double) matchedSkills / requiredSkills.size();
         double baseScore = (totalScore / requiredSkills.size()) * matchPercentage;
         
-        // Add experience bonus
-        if (employee.getExperienceYears() != null) {
-            double experienceBonus = Math.min(employee.getExperienceYears() * 0.1, 2.0);
+        if (employee.getHireDate() != null) {
+            long yearsOfService = java.time.temporal.ChronoUnit.YEARS.between(employee.getHireDate(), java.time.LocalDate.now());
+            double experienceBonus = Math.min(yearsOfService * 0.1, 2.0);
             baseScore += experienceBonus;
         }
         
@@ -131,20 +145,24 @@ public class EmployeeMatchingService {
     public List<EmployeeDto> findSuitableProjects(Long employeeId) {
         logger.debug("Finding suitable projects for employee: {}", employeeId);
         
-        // Get employee skills
-        List<SkillDto> employeeSkills = employeeServiceClient.getEmployeeSkills(employeeId);
-        
-        if (employeeSkills.isEmpty()) {
+        if (employeeId == null) {
             return new ArrayList<>();
         }
         
-        List<Long> skillIds = employeeSkills.stream()
-            .map(SkillDto::getSkillId)
-            .collect(Collectors.toList());
-        
-        // This would return projects, but since we're in EmployeeMatchingService,
-        // we'll return empty list for now. This method might belong in ProjectService.
-        return new ArrayList<>();
+        try {
+            List<SkillDto> employeeSkills = employeeServiceClient.getEmployeeSkills(employeeId);
+            
+            if (employeeSkills == null || employeeSkills.isEmpty()) {
+                return new ArrayList<>();
+            }
+            
+            // This would return projects, but since we're in EmployeeMatchingService,
+            // we'll return empty list for now. This method might belong in ProjectService.
+            return new ArrayList<>();
+        } catch (Exception e) {
+            logger.error("Error finding suitable projects for employee {}: {}", employeeId, e.getMessage());
+            return new ArrayList<>();
+        }
     }
     
     /**
@@ -153,27 +171,40 @@ public class EmployeeMatchingService {
     public List<Long> getSkillGapsForProject(Long projectId, List<Long> currentEmployeeIds) {
         logger.debug("Analyzing skill gaps for project: {}", projectId);
         
+        if (projectId == null) {
+            return new ArrayList<>();
+        }
+        
         Project project = projectRepository.findById(projectId)
             .orElseThrow(() -> new RuntimeException("Project not found: " + projectId));
         
         List<Long> requiredSkills = project.getProjectDomain();
+        if (requiredSkills == null || requiredSkills.isEmpty()) {
+            return new ArrayList<>();
+        }
+        
         Set<Long> coveredSkills = new HashSet<>();
         
-        // Get skills covered by current employees
-        for (Long employeeId : currentEmployeeIds) {
-            try {
-                List<SkillDto> employeeSkills = employeeServiceClient.getEmployeeSkills(employeeId);
-                employeeSkills.stream()
-                    .map(SkillDto::getSkillId)
-                    .forEach(coveredSkills::add);
-            } catch (Exception e) {
-                logger.warn("Failed to get skills for employee {}: {}", employeeId, e.getMessage());
+        if (currentEmployeeIds != null && !currentEmployeeIds.isEmpty()) {
+            for (Long employeeId : currentEmployeeIds) {
+                if (employeeId == null) continue;
+                
+                try {
+                    List<SkillDto> employeeSkills = employeeServiceClient.getEmployeeSkills(employeeId);
+                    if (employeeSkills != null) {
+                        employeeSkills.stream()
+                            .filter(skill -> skill != null && skill.getSkillId() != null)
+                            .map(SkillDto::getSkillId)
+                            .forEach(coveredSkills::add);
+                    }
+                } catch (Exception e) {
+                    logger.warn("Failed to get skills for employee {}: {}", employeeId, e.getMessage());
+                }
             }
         }
         
-        // Find missing skills
         return requiredSkills.stream()
-            .filter(skillId -> !coveredSkills.contains(skillId))
+            .filter(skillId -> skillId != null && !coveredSkills.contains(skillId))
             .collect(Collectors.toList());
     }
     
@@ -184,6 +215,21 @@ public class EmployeeMatchingService {
         logger.debug("Checking availability for employee: {}", employeeId);
         
         return employeeServiceClient.isEmployeeAvailable(employeeId);
+    }
+    
+    /**
+     * Convert proficiency level to numeric score
+     */
+    private double getProficiencyScore(String proficiencyLevel) {
+        if (proficiencyLevel == null) return 0.0;
+        
+        switch (proficiencyLevel.toLowerCase()) {
+            case "expert": return 10.0;
+            case "advanced": return 7.5;
+            case "intermediate": return 5.0;
+            case "beginner": return 2.5;
+            default: return 0.0;
+        }
     }
     
     /**

@@ -74,32 +74,39 @@ class PaymentNotificationServiceTest {
         testProjectEmployee.setWorkedEndDate(LocalDate.now());
 
         clientCompany = new CompanyDto();
-        clientCompany.setCompanyId(1L);
-        clientCompany.setCompanyName("Client Company");
-        clientCompany.setCompanyEmail("client@company.com");
+        clientCompany.setId(1L);
+        clientCompany.setName("Client Company");
+        clientCompany.setBankName("Client Bank");
+        clientCompany.setAccountNumber("111111111");
+        clientCompany.setIfsc("CLNT0001");
+        clientCompany.setAccountHolder("Client Company");
 
         vendorCompany = new CompanyDto();
-        vendorCompany.setCompanyId(2L);
-        vendorCompany.setCompanyName("Vendor Company");
-        vendorCompany.setCompanyEmail("vendor@company.com");
+        vendorCompany.setId(2L);
+        vendorCompany.setName("Vendor Company");
+        vendorCompany.setPointOfContact("vendor@company.com");
         vendorCompany.setBankName("Test Bank");
-        vendorCompany.setBankAccountNumber("123456789");
-        vendorCompany.setBankRoutingNumber("987654321");
-        vendorCompany.setBankSwiftCode("TESTSWIFT");
+        vendorCompany.setAccountNumber("123456789");
+        vendorCompany.setIfsc("TEST0001");
+        vendorCompany.setAccountHolder("Vendor Company");
 
         employee = new EmployeeDto();
         employee.setEmployeeId(100L);
         employee.setFirstName("John");
         employee.setLastName("Doe");
         employee.setEmail("john.doe@email.com");
-        employee.setDailyRate(500.0);
+        employee.setSalary(new BigDecimal("50000.00"));
+        employee.setBankName("Employee Bank");
+        employee.setBankAccountNumber("999999999");
+        employee.setIfscCode("EMP0001");
+        employee.setPanNumber("ABCDE1234F");
     }
 
     @Test
     void preparePaymentData_Success() {
         when(projectRepository.findById(1L)).thenReturn(Optional.of(testProject));
         when(companyServiceClient.getCompanyById(1L)).thenReturn(clientCompany);
-        when(companyServiceClient.getCompanyBankDetails(2L)).thenReturn(vendorCompany);
+        when(companyServiceClient.getCompanyById(2L)).thenReturn(vendorCompany);
         when(projectEmployeeRepository.findByProjectProjectIdAndStatus(1L, ProjectEmployeeStatus.WORKING))
             .thenReturn(Arrays.asList(testProjectEmployee));
         when(employeeServiceClient.getEmployeeById(100L)).thenReturn(employee);
@@ -111,14 +118,12 @@ class PaymentNotificationServiceTest {
         assertEquals("Test Project", result.getProjectTitle());
         assertEquals("Client Company", result.getClientCompanyName());
         assertEquals("Vendor Company", result.getVendorCompanyName());
-        assertEquals("Test Bank", result.getBankName());
+        assertEquals("Test Bank", result.getVendorBankName());
         assertEquals(1, result.getEmployeePayments().size());
-        assertEquals(new BigDecimal("10000.0"), result.getTotalEstimatedCost());
-        assertEquals(20, result.getTotalWorkingDays());
 
         verify(projectRepository).findById(1L);
         verify(companyServiceClient).getCompanyById(1L);
-        verify(companyServiceClient).getCompanyBankDetails(2L);
+        verify(companyServiceClient).getCompanyById(2L);
         verify(projectEmployeeRepository).findByProjectProjectIdAndStatus(1L, ProjectEmployeeStatus.WORKING);
         verify(employeeServiceClient).getEmployeeById(100L);
     }
@@ -139,7 +144,7 @@ class PaymentNotificationServiceTest {
     void sendToFinanceTeam_Success() {
         when(projectRepository.findById(1L)).thenReturn(Optional.of(testProject));
         when(companyServiceClient.getCompanyById(1L)).thenReturn(clientCompany);
-        when(companyServiceClient.getCompanyBankDetails(2L)).thenReturn(vendorCompany);
+        when(companyServiceClient.getCompanyById(2L)).thenReturn(vendorCompany);
         when(projectEmployeeRepository.findByProjectProjectIdAndStatus(1L, ProjectEmployeeStatus.WORKING))
             .thenReturn(Arrays.asList(testProjectEmployee));
         when(employeeServiceClient.getEmployeeById(100L)).thenReturn(employee);
@@ -155,7 +160,7 @@ class PaymentNotificationServiceTest {
     void sendToFinanceTeam_FinanceServiceFails_ReturnsFalse() {
         when(projectRepository.findById(1L)).thenReturn(Optional.of(testProject));
         when(companyServiceClient.getCompanyById(1L)).thenReturn(clientCompany);
-        when(companyServiceClient.getCompanyBankDetails(2L)).thenReturn(vendorCompany);
+        when(companyServiceClient.getCompanyById(2L)).thenReturn(vendorCompany);
         when(projectEmployeeRepository.findByProjectProjectIdAndStatus(1L, ProjectEmployeeStatus.WORKING))
             .thenReturn(Arrays.asList(testProjectEmployee));
         when(employeeServiceClient.getEmployeeById(100L)).thenReturn(employee);
@@ -174,7 +179,7 @@ class PaymentNotificationServiceTest {
         when(projectRepository.findById(1L)).thenReturn(Optional.of(testProject));
         when(projectRepository.findById(2L)).thenReturn(Optional.of(testProject));
         when(companyServiceClient.getCompanyById(1L)).thenReturn(clientCompany);
-        when(companyServiceClient.getCompanyBankDetails(2L)).thenReturn(vendorCompany);
+        when(companyServiceClient.getCompanyById(2L)).thenReturn(vendorCompany);
         when(projectEmployeeRepository.findByProjectProjectIdAndStatus(anyLong(), eq(ProjectEmployeeStatus.WORKING)))
             .thenReturn(Arrays.asList(testProjectEmployee));
         when(employeeServiceClient.getEmployeeById(100L)).thenReturn(employee);
@@ -212,7 +217,7 @@ class PaymentNotificationServiceTest {
     void getPaymentDataPreview_Success() {
         when(projectRepository.findById(1L)).thenReturn(Optional.of(testProject));
         when(companyServiceClient.getCompanyById(1L)).thenReturn(clientCompany);
-        when(companyServiceClient.getCompanyBankDetails(2L)).thenReturn(vendorCompany);
+        when(companyServiceClient.getCompanyById(2L)).thenReturn(vendorCompany);
         when(projectEmployeeRepository.findByProjectProjectIdAndStatus(1L, ProjectEmployeeStatus.WORKING))
             .thenReturn(Arrays.asList(testProjectEmployee));
         when(employeeServiceClient.getEmployeeById(100L)).thenReturn(employee);

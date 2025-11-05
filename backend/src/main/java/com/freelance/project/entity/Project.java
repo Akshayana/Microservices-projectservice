@@ -1,9 +1,11 @@
 package com.freelance.project.entity;
 
+import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Objects;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.CollectionTable;
@@ -34,7 +36,9 @@ import jakarta.validation.constraints.Size;
  */
 @Entity
 @Table(name = "projects")
-public class Project {
+public class Project implements Serializable {
+    
+    private static final long serialVersionUID = 1L;
     
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -139,6 +143,28 @@ public class Project {
     @PreUpdate
     protected void onUpdate() {
         projectUpdatedDate = LocalDateTime.now();
+    }
+    
+    @Override
+    public String toString() {
+        return "Project{" +
+                "projectId=" + projectId +
+                ", projectTitle='" + projectTitle + '\'' +
+                ", projectStatus=" + projectStatus +
+                '}';
+    }
+    
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Project project = (Project) o;
+        return Objects.equals(projectId, project.projectId);
+    }
+    
+    @Override
+    public int hashCode() {
+        return getClass().hashCode();
     }
     
     // Getters and Setters
